@@ -1,0 +1,12 @@
+version: 2
+
+sources:
+  - name: raw_job
+
+    database: cap-2-499911
+    schema: raw_job
+
+    tables:
+      - name: itviec_raw
+      - name: careerviet_raw
+      - name: vietnamworks_raw
