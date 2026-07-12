@@ -1,0 +1,160 @@
+version: 2
+
+models:
+
+  - name: dim_company
+    description: >
+      Bảng chiều lưu thông tin doanh nghiệp sau khi chuẩn hóa.
+      Mỗi doanh nghiệp được gán một khóa thay thế (company_key)
+      để phục vụ liên kết với bảng fact_jobs.
+
+    columns:
+      - name: company_key
+        description: Khóa chính của doanh nghiệp.
+        tests:
+          - unique
+          - not_null
+
+      - name: company_name_clean
+        description: Tên doanh nghiệp sau khi chuẩn hóa.
+        tests:
+          - not_null
+
+      - name: _loaded_at
+        description: Thời điểm dữ liệu được nạp vào Data Warehouse.
+
+  - name: dim_skill
+    description: >
+      Bảng chiều lưu danh mục các kỹ năng đã được chuẩn hóa.
+
+    columns:
+      - name: skill_key
+        description: Khóa chính của kỹ năng.
+        tests:
+          - unique
+          - not_null
+
+      - name: skill_name
+        description: Tên kỹ năng sau khi chuẩn hóa.
+        tests:
+          - unique
+          - not_null
+
+      - name: _loaded_at
+        description: Thời điểm dữ liệu được nạp.
+
+  - name: dim_location
+    description: >
+      Bảng chiều lưu thông tin địa điểm tuyển dụng và vùng địa lý.
+
+    columns:
+      - name: location_key
+        description: Khóa chính của địa điểm.
+        tests:
+          - unique
+          - not_null
+
+      - name: location_clean
+        description: Tên địa điểm sau khi chuẩn hóa.
+
+      - name: region
+        description: Vùng địa lý của địa điểm tuyển dụng.
+
+      - name: _loaded_at
+        description: Thời điểm dữ liệu được nạp.
+
+  - name: dim_time
+    description: >
+      Bảng chiều thời gian được xây dựng từ ngày đăng tuyển.
+
+    columns:
+      - name: date_key
+        description: Khóa chính của ngày.
+        tests:
+          - unique
+          - not_null
+
+      - name: posted_date
+        description: Ngày đăng tuyển.
+
+      - name: year
+        description: Năm.
+
+      - name: quarter
+        description: Quý.
+
+      - name: month
+        description: Tháng.
+
+      - name: week
+        description: Tuần.
+
+      - name: day_of_week
+        description: Thứ trong tuần.
+
+  - name: fact_jobs
+    description: >
+      Bảng Fact lưu thông tin của từng tin tuyển dụng sau khi
+      chuẩn hóa và khử trùng lặp.
+
+    columns:
+      - name: job_id
+        description: Khóa chính của tin tuyển dụng.
+        tests:
+          - unique
+          - not_null
+
+      - name: company_key
+        description: Khóa ngoại liên kết tới dim_company.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_company')
+                field: company_key
+
+      - name: location_key
+        description: Khóa ngoại liên kết tới dim_location.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_key
+
+      - name: date_key
+        description: Khóa ngoại liên kết tới dim_time.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_time')
+                field: date_key
+
+      - name: core_role
+        description: Nhóm nghề nghiệp sau khi phân loại.
+
+      - name: job_level
+        description: Cấp bậc tuyển dụng.
+
+      - name: salary_min_vnd
+        description: Mức lương tối thiểu (VNĐ).
+
+      - name: salary_max_vnd
+        description: Mức lương tối đa (VNĐ).
+
+  - name: fact_job_skills
+    description: >
+      Bảng Fact biểu diễn quan hệ nhiều-nhiều giữa tin tuyển dụng
+      và kỹ năng.
+
+    columns:
+      - name: job_id
+        description: Khóa ngoại tới fact_jobs.
+        tests:
+          - not_null
+
+      - name: skill_key
+        description: Khóa ngoại tới dim_skill.
+        tests:
+          - relationships:
+              arguments:
+                to: ref('dim_skill')
+                field: skill_key
